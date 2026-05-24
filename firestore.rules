@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Golden Safety Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Helper Functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 3. User Payload Validation Blueprint
+    function isValidUser(data) {
+      return data.uid is string &&
+             data.uid.size() <= 128 &&
+             data.nickname is string &&
+             data.nickname.size() <= 50 &&
+             data.avatarUrl is string &&
+             data.avatarUrl.size() <= 200 &&
+             data.selectedToken is string &&
+             data.selectedToken.size() <= 50 &&
+             data.unlockedTokens is list &&
+             data.unlockedTokens.size() <= 20 &&
+             data.stats is map &&
+             data.achievements is list &&
+             data.achievements.size() <= 30;
+    }
+
+    // 4. Game Payload Validation Blueprint
+    function isValidGame(data) {
+      return data.gameId is string &&
+             data.gameId.size() <= 128 &&
+             data.hostId is string &&
+             data.hostId.size() <= 128 &&
+             data.status is string &&
+             data.status.size() <= 20 &&
+             data.players is list &&
+             data.players.size() <= 6 &&
+             data.boardState is map &&
+             data.currentTurnIndex is number &&
+             data.dice is list &&
+             data.dice.size() <= 2 &&
+             data.lastActionText is string &&
+             data.lastActionText.size() <= 500 &&
+             data.joinedPlayersCount is number;
+    }
+
+    // 5. User Profiles Rules
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId) && 
+                       isValidId(userId) && 
+                       request.resource.data.uid == userId &&
+                       request.resource.data.createdAt == request.time &&
+                       request.resource.data.updatedAt == request.time &&
+                       isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && 
+                       isValidId(userId) && 
+                       request.resource.data.uid == resource.data.uid &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       request.resource.data.updatedAt == request.time &&
+                       isValidUser(request.resource.data);
+      allow delete: if false;
+    }
+
+    // 6. Game Rooms Rules
+    match /games/{gameId} {
+      allow read: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && 
+                       isValidId(gameId) && 
+                       request.resource.data.gameId == gameId &&
+                       request.resource.data.hostId == request.auth.uid &&
+                       request.resource.data.createdAt == request.time &&
+                       request.resource.data.updatedAt == request.time &&
+                       isValidGame(request.resource.data);
+      allow update: if isSignedIn() && 
+                       isValidId(gameId) && 
+                       request.resource.data.gameId == resource.data.gameId &&
+                       request.resource.data.hostId == resource.data.hostId &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       request.resource.data.updatedAt == request.time &&
+                       isValidGame(request.resource.data);
+      allow delete: if isSignedIn() && 
+                       resource.data.hostId == request.auth.uid;
+    }
+  }
+}

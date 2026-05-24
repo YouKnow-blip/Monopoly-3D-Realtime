@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile containing stats, unlocked tokens, selected skin, and awards",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique user identifier"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Display name of the user"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "Sticker/Emoji avatar used by the player"
+        },
+        "selectedToken": {
+          "type": "string",
+          "description": "Identifier of the currently loaded figure/token skin (e.g., car, hat, dog, boat, dino)"
+        },
+        "unlockedTokens": {
+          "type": "array",
+          "description": "List of unlocked token skin IDs"
+        },
+        "stats": {
+          "type": "object",
+          "description": "Player game stats (gamesPlayed, gamesWon, totalEarnings)"
+        },
+        "achievements": {
+          "type": "array",
+          "description": "Earned reward IDs (e.g. first_win, hotel_magnate)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date profile was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date profile was updated"
+        }
+      },
+      "required": [
+        "uid",
+        "nickname",
+        "avatarUrl",
+        "selectedToken",
+        "unlockedTokens",
+        "stats",
+        "achievements",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Game": {
+      "title": "Game",
+      "description": "Monopoly multiplayer game session and boards",
+      "type": "object",
+      "properties": {
+        "gameId": {
+          "type": "string",
+          "description": "Unique Monopoly game match identifier"
+        },
+        "hostId": {
+          "type": "string",
+          "description": "Player UID that hosted this match"
+        },
+        "status": {
+          "type": "string",
+          "description": "Session status: waiting, playing, completed"
+        },
+        "players": {
+          "type": "array",
+          "description": "Active players array with cash, position, isBankrupt, token, etc."
+        },
+        "boardState": {
+          "type": "object",
+          "description": "Map representation of tile index ownership (ownerUid, houseCount)"
+        },
+        "currentTurnIndex": {
+          "type": "number",
+          "description": "The player index playing their active turn"
+        },
+        "dice": {
+          "type": "array",
+          "description": "Two values showing the last dice rolled"
+        },
+        "lastActionText": {
+          "type": "string",
+          "description": "Action details text for match log"
+        },
+        "winnerId": {
+          "type": "string",
+          "description": "A player identifier if they won the game"
+        },
+        "joinedPlayersCount": {
+          "type": "number",
+          "description": "Current number of joined players"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of session initiation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of session change"
+        }
+      },
+      "required": [
+        "gameId",
+        "hostId",
+        "status",
+        "players",
+        "boardState",
+        "currentTurnIndex",
+        "dice",
+        "lastActionText",
+        "joinedPlayersCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "A collection that manages users private and public statistics and unlocked skins"
+    },
+    "games/{gameId}": {
+      "schema": "Game",
+      "description": "Game room collection for connecting multiple players in realtime"
+    }
+  }
+}

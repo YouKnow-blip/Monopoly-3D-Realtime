@@ -1,0 +1,6 @@
+{
+  "name": "Monopoly 3D Realtime",
+  "description": "Многопользовательская Монополия в реальном времени с 3D картой (Three.js), быстрым входом, кастомизацией ников, скинами фигурок, ачивками и наградами.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
